@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPX Smart Claim · Prototipe interaktif</title>
+<meta name="claude:search" content="Prototipe interaktif akademik untuk rancangan sistem pendukung keputusan klaim paket rusak berbasis computer vision. Pengguna mencoba alur pembeli mengajukan klaim dan mengunggah foto dengan pemeriksaan kualitas otomatis, lalu konsol petugas dengan antrean triase, rekomendasi AI beserta tingkat keyakinan, keputusan dengan alasan wajib, jejak audit, dan saklar fallback manual. Tampilan berwarna jingga dalam Bahasa Indonesia dengan data fiktif.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--or:#ea4f2c;--or2:#c93d1d;
+--bg:light-dark(#f4f5f7,#121418);--card:light-dark(#fff,#1b1e24);--ink:light-dark(#1b1f27,#eceef2);--mut:light-dark(#5d6675,#9aa3b2);
+--line:light-dark(#e4e6eb,#2b3039);--tint:light-dark(#fff0ea,#3a2119);--tintb:light-dark(#f7c9b6,#6b3424);
+--okb:light-dark(#e6f6ec,#173324);--okt:light-dark(#11703b,#7fd9a3);--okl:light-dark(#b5e3c6,#2b5a3e);
+--wnb:light-dark(#fff6dd,#3a2f12);--wnt:light-dark(#8a5300,#f2c46b);--wnl:light-dark(#f1d184,#6b561f);
+--bdb:light-dark(#fdeaea,#3d1b1b);--bdt:light-dark(#b42318,#ff9b91);--bdl:light-dark(#f3b8b2,#6e2d28);
+--inb:light-dark(#e9f0fd,#18253d);--int:light-dark(#1d4ed8,#9dbcff);--inl:light-dark(#bcd0f7,#2f4670);
+--grb:light-dark(#eef0f3,#272b33);--grt:light-dark(#475467,#b7becb);--grl:light-dark(#d5d9e0,#3a404b);
+--pubg:light-dark(#2a2f38,#0c0e11)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.2}
+.scroll{overflow-x:auto}
+/* top */
+.disc{background:var(--pubg);color:#f3f4f6;font-size:13px;padding:7px 16px;display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center}
+.disc b{color:#ffb59e}
+header.top{background:var(--or);color:#fff;display:flex;align-items:center;gap:12px 18px;padding:12px 20px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;flex:1 1 260px}
+.mark{width:42px;height:42px;border-radius:10px;background:#fff;color:var(--or);display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
+.logo h1{font-size:20px;font-weight:700}
+.logo p{margin:0;font-size:13px;opacity:.92}
+.modes{display:flex;gap:6px;flex-wrap:wrap}
+.modes button{border:0;border-radius:999px;padding:9px 16px;min-height:40px;background:rgba(255,255,255,.18);color:#fff;font-weight:600}
+.modes button[aria-current=true]{background:#fff;color:var(--or2)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hp{border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.2);color:#fff;font-size:14px;min-height:38px;display:inline-flex;align-items:center;gap:8px}
+.hp select{background:transparent;border:0;color:#fff;font-weight:600}
+.hp select option{color:#111}
+.dot{width:9px;height:9px;border-radius:50%;background:#fff;display:inline-block}
+.dot.off{background:transparent;border:2px solid #fff}
+/* layout */
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 110px)}
+nav.side{background:var(--card);border-right:1px solid var(--line);padding:16px 10px;display:flex;flex-direction:column;gap:4px}
+nav.side button{border:0;background:none;text-align:left;padding:11px 14px;border-radius:10px;font-size:15px;color:var(--ink);min-height:44px}
+nav.side button[aria-current=true]{background:var(--tint);color:var(--or2);font-weight:700}
+:root[data-theme=dark] nav.side button[aria-current=true]{color:#ff9e85}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) nav.side button[aria-current=true]{color:#ff9e85}}
+nav.side .sep{border-top:1px solid var(--line);margin:10px 6px}
+nav.side small{color:var(--mut);padding:4px 14px;font-size:12.5px}
+main{padding:22px clamp(14px,2.5vw,32px) 60px;max-width:1400px;width:100%}
+@media(max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}nav.side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}nav.side button{flex:none}nav.side .sep,nav.side small{display:none}}
+.ph{display:flex;gap:12px 20px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.crumb{color:var(--mut);font-size:14px;margin-bottom:2px}
+.ph h2{font-size:26px;font-weight:700}
+.ph p{margin:4px 0 0;color:var(--mut)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{font-size:16px;margin-bottom:10px}
+.g2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
+.col{display:grid;gap:16px}
+@media(max-width:1000px){.g2{grid-template-columns:minmax(0,1fr)}}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn.pri{background:var(--or);border-color:var(--or);color:#fff}
+.btn.pri:hover{background:var(--or2)}
+.btn.out{border-color:var(--or);color:var(--or)}
+.btn.dng{border-color:var(--bdt);color:var(--bdt)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 11px;font-size:13.5px;font-weight:600;border:1px solid;white-space:nowrap}
+.ok{background:var(--okb);color:var(--okt);border-color:var(--okl)}
+.wn{background:var(--wnb);color:var(--wnt);border-color:var(--wnl)}
+.bd{background:var(--bdb);color:var(--bdt);border-color:var(--bdl)}
+.in{background:var(--inb);color:var(--int);border-color:var(--inl)}
+.gr{background:var(--grb);color:var(--grt);border-color:var(--grl)}
+.note{background:var(--tint);border:1px solid var(--tintb);border-radius:12px;padding:12px 16px}
+.mut{color:var(--mut)}
+.small{font-size:13.5px}
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;text-align:left;cursor:pointer}
+.kpi span{color:var(--mut);font-size:14px;display:block}
+.kpi b{font-size:32px;line-height:1.1}
+.kpi[aria-pressed=true]{border-color:var(--or);box-shadow:0 0 0 2px var(--tintb)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 13px;font-size:14px;min-height:36px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table{width:100%;border-collapse:collapse}
+th{font-size:12.5px;color:var(--mut);text-align:left;font-weight:600;padding:12px 14px;border-bottom:1px solid var(--line)}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:hover{background:var(--bg)}
+tbody tr.sel{background:var(--tint)}
+.tw{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.idc{font-weight:700;white-space:nowrap}
+.rule{font-size:12px;color:var(--mut);display:block;margin-top:3px}
+/* photos */
+.ph-main{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.ph-main img{width:100%;height:100%;object-fit:cover;display:block}
+.cap{position:absolute;left:10px;bottom:10px;background:rgba(20,20,20,.78);color:#fff;font-size:13px;padding:4px 10px;border-radius:7px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:10px}
+.thumb{position:relative;border:2px solid transparent;border-radius:10px;overflow:hidden;padding:0;background:#000;aspect-ratio:4/3}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb[aria-pressed=true]{border-color:var(--or)}
+.thumb .cap{font-size:11.5px;left:5px;bottom:5px;padding:2px 6px}
+.vid{display:grid;place-items:center;background:#344054;color:#fff;font-weight:600;aspect-ratio:4/3;border-radius:10px;font-size:14px;text-align:center;padding:6px}
+.area{position:absolute;border:3px dashed #ff3b1f;border-radius:4px;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+.rows{display:grid;gap:10px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 18px;margin:0}
+dt{color:var(--mut)}dd{margin:0;font-weight:500}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px}
+.hist li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px}
+.hist time{color:var(--mut);font-variant-numeric:tabular-nums}
+/* bars */
+.bar{margin-bottom:12px}
+.bar .row{font-weight:600}
+.track{height:10px;background:var(--grb);border-radius:99px;overflow:hidden;margin-top:5px;position:relative}
+.fill{height:100%;border-radius:99px}
+.th{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
+.warn{display:flex;gap:10px;align-items:flex-start;background:var(--wnb);border:1px solid var(--wnl);color:var(--ink);border-radius:12px;padding:12px 16px;margin-bottom:16px}
+.warn b{color:var(--wnt)}
+.ai-off{background:var(--grb);border:1px dashed var(--grl);border-radius:14px;padding:22px;text-align:center}
+/* decision */
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.opt{border:2px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;background:var(--card)}
+.opt b{display:block;font-size:16px}
+.opt span{color:var(--mut);font-size:13.5px}
+.opt[aria-pressed=true]{border-color:currentColor}
+.opt.a{color:var(--okt)}.opt.r{color:var(--bdt)}.opt.e{color:var(--int)}
+.opt[aria-pressed=true].a{background:var(--okb)}.opt[aria-pressed=true].r{background:var(--bdb)}.opt[aria-pressed=true].e{background:var(--inb)}
+.opt:disabled{opacity:.45;cursor:not-allowed}
+label.f{display:block;font-weight:600;margin:12px 0 6px}
+textarea,input[type=text],select.inp{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);font-size:16px}
+textarea{min-height:84px;resize:vertical}
+.err{color:var(--bdt);font-size:13.5px;margin-top:6px;font-weight:600}
+.lchip{border:1px solid;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;min-height:36px}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:12px}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--or);flex:none}
+/* audit table */
+.log td{font-size:14px;padding:9px 12px}
+.log td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mut)}
+/* customer */
+.cust{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;align-items:start;justify-content:center;max-width:1200px;margin:0 auto}
+@media(max-width:900px){.cust{grid-template-columns:minmax(0,1fr)}}
+.phone{background:#111;border-radius:38px;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+.screen{background:var(--bg);border-radius:28px;overflow:hidden;min-height:720px;display:flex;flex-direction:column}
+.abar{background:var(--or);color:#fff;padding:16px 18px 14px;display:flex;align-items:center;gap:10px}
+.abar button{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:9px;min-width:40px;min-height:40px;font-size:18px}
+.abar h3{font-size:17px;flex:1}
+.abar small{display:block;font-weight:400;opacity:.9;font-size:12.5px}
+.sbody{padding:14px;display:grid;gap:12px;flex:1;align-content:start}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.steps{display:flex;gap:4px;padding:10px 14px 0}
+.steps i{flex:1;height:4px;border-radius:9px;background:var(--line)}
+.steps i.on{background:var(--or)}
+.ord{display:flex;gap:12px;align-items:center;text-align:left;width:100%;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px}
+.ord[aria-pressed=true]{border-color:var(--or);background:var(--tint)}
+.ord:disabled{opacity:.6;cursor:not-allowed}
+.ico{width:46px;height:46px;border-radius:10px;background:var(--tint);display:grid;place-items:center;flex:none;color:var(--or)}
+.slot{border:1.5px dashed var(--grl);border-radius:14px;padding:12px;background:var(--card)}
+.slot.okk{border-style:solid;border-color:var(--okl)}
+.slot.bad{border-style:solid;border-color:var(--bdl)}
+.slot .sh{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.slot .pv{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;margin-top:10px;align-items:start}
+.slot .pv img{width:96px;height:72px;object-fit:cover;border-radius:8px;display:block}
+.slot .ctl{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.scan{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--line),var(--or),var(--line));background-size:200% 100%;animation:sc 1s linear infinite;margin-top:8px}
+@keyframes sc{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.scan{animation:none}}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 16px 28px}
+.tl li::before{content:"";position:absolute;left:7px;top:20px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl li i{position:absolute;left:0;top:3px;width:16px;height:16px;border-radius:50%;border:2px solid var(--line);background:var(--card)}
+.tl li.done i{background:var(--or);border-color:var(--or)}
+.tl li.cur i{border-color:var(--or);box-shadow:0 0 0 4px var(--tint)}
+.tl li b{display:block}
+.tl li span{color:var(--mut);font-size:13.5px}
+.bts{position:sticky;top:12px}
+.bts ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px}
+.bts code{font-size:12.5px;background:var(--grb);padding:1px 5px;border-radius:5px}
+.tipbox{background:var(--inb);border:1px solid var(--inl);border-radius:12px;padding:10px 12px;font-size:13.5px}
+.tipbox ul{margin:6px 0 0;padding-left:18px}
+.tag{font-size:12px;color:var(--mut)}
+/* guide */
+.scen{display:grid;gap:14px}
+.sc{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.sc .n{width:44px;height:44px;border-radius:12px;background:var(--or);color:#fff;font-weight:800;font-size:19px;display:grid;place-items:center}
+.sc ol{margin:8px 0 10px;padding-left:20px}
+.sc li{margin-bottom:4px}
+.sc .why{font-size:14px;color:var(--mut)}
+footer{color:var(--mut);font-size:13px;padding:18px 24px 30px;border-top:1px solid var(--line);background:var(--card)}
+footer p{margin:4px 0;max-width:1100px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:50;max-width:min(92vw,560px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.sw{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px;background:var(--card);min-height:44px;font-weight:600}
+.sw i{width:46px;height:26px;border-radius:99px;background:var(--grl);position:relative;display:inline-block;transition:.2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw[aria-checked=true] i{background:#16a34a}
+.sw[aria-checked=true] i::after{left:23px}
+input[type=range]{width:100%;accent-color:var(--or);height:32px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-8.5em;white-space:normal;color:var(--mut);font-size:12.5px}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="disc"><span><b>Prototipe akademik</b> · Kelompok 2, AI-Driven Business Solutions (S1 Bisnis Digital 2023A)</span><span>Semua data fiktif · hasil AI disimulasikan · bukan produk atau aplikasi resmi SPX/Shopee</span></div>
+<header class="top">
+  <div class="logo"><div class="mark" aria-hidden="true">SC</div><div><h1>SPX Smart Claim</h1><p id="sub">Konsol petugas klaim · decision support</p></div></div>
+  <div class="modes" role="tablist" aria-label="Sisi prototipe">
+    <button data-go="pembeli" id="m-pembeli">Aplikasi pembeli</button>
+    <button data-go="antrean" id="m-konsol">Konsol petugas</button>
+    <button data-go="panduan" id="m-panduan">Panduan demo</button>
+  </div>
+  <div class="pills" id="hpills"></div>
+</header>
+<div id="app"></div>
+<footer>
+  <p><b>Batasan prototipe.</b> CV-Q di prototipe ini benar-benar mengukur ketajaman (variansi Laplacian) dan kecerahan foto di browser, sesuai pendekatan awal berbasis aturan kualitas gambar (Tabel 13). Deteksi foto terpotong/tidak relevan memerlukan model dan tidak disimulasikan. Skor CV-D adalah nilai contoh; model belum dilatih dan belum diuji, sehingga angka tidak menggambarkan performa nyata.</p>
+  <p>Ambang triase dan batas kewenangan bersifat ilustratif; nilai sebenarnya ditetapkan pemilik proses pada validation set (Bagian 5.5, Tabel 17). Ketentuan 14 hari dan kebutuhan bukti mengacu pada sumber publik [S1][S3] di laporan. Data tersimpan hanya selama halaman terbuka; muat ulang halaman untuk mengulang demo.</p>
+</footer>
+<div id="toast" class="toast" role="status" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
+const LBL=['basah','penyok','sobek','pecah'];
+const LN={basah:'Basah',penyok:'Penyok',sobek:'Sobek',pecah:'Pecah'};
+const MODEL='CV-Q v0.2 · CV-D v0.3';
+const SH_MIN=25,BR_MIN=55,BR_MAX=215; // ambang CV-Q ilustratif
+
+/* ---------- gambar paket prosedural (ilustrasi dummy) ---------- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function boxBlur(d,w,h,r){const o=new Uint8ClampedArray(d.length);
+  for(let y=0;y<h;y++)for(let c=0;c<3;c++){let s=0;for(let k=-r;k<=r;k++)s+=d[(y*w+Math.min(w-1,Math.max(0,k)))*4+c];
+    for(let x=0;x<w;x++){o[(y*w+x)*4+c]=s/(2*r+1);const a=Math.min(w-1,x+r+1),b=Math.max(0,x-r);s+=d[(y*w+a)*4+c]-d[(y*w+b)*4+c]}}
+  for(let x=0;x<w;x++)for(let c=0;c<3;c++){let s=0;for(let k=-r;k<=r;k++)s+=o[(Math.min(h-1,Math.max(0,k))*w+x)*4+c];
+    for(let y=0;y<h;y++){d[(y*w+x)*4+c]=s/(2*r+1);const a=Math.min(h-1,y+r+1),b=Math.max(0,y-r);s+=o[(a*w+x)*4+c]-o[(b*w+x)*4+c]}}}
+function drawPhoto(sp){
+  const W=480,H=360,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const r=rng(sp.seed||7);
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#ddd0b8');g.addColorStop(1,'#bba98c');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(90,70,40,.22)';x.lineWidth=2;for(let i=0;i<7;i++){x.beginPath();const y0=55*i+r()*20;x.moveTo(0,y0);x.lineTo(W,y0+30);x.stroke()}
+  x.save();const v=sp.view||'luar';const z=v==='label'?1.6:v==='samping'?1.2:1,ox=v==='label'?95:v==='samping'?-40:0,oy=v==='label'?-55:-10;
+  x.translate(240+ox,200+oy);x.scale(z,z);x.translate(-240,-200);
+  x.fillStyle='rgba(40,25,10,.28)';x.beginPath();x.ellipse(255,302,150,30,0,0,7);x.fill();
+  const P=(pts,f,st)=>{x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();if(f){x.fillStyle=f;x.fill()}if(st){x.strokeStyle=st;x.lineWidth=2;x.stroke()}};
+  const top=[[240,90],[370,140],[240,190],[110,140]],lf=[[110,140],[240,190],[240,305],[110,255]],rt=[[240,190],[370,140],[370,255],[240,305]];
+  P(top,'#cf9f66');P(lf,'#b5834b');P(rt,'#9c6c3b');
+  P([[165,119],[185,111],[315,161],[295,169]],'rgba(236,222,190,.9)');
+  P([[133,176],[207,204],[207,246],[133,218]],'#f3efe6','rgba(0,0,0,.25)');
+  x.fillStyle='#9aa1ab';for(let i=0;i<4;i++)P([[142,186+i*8],[196,207+i*8],[196,211+i*8],[142,190+i*8]],'#9aa1ab');
+  x.fillStyle='#222';for(let i=0;i<9;i++)P([[146+i*5,206+i*2],[148+i*5,207+i*2],[148+i*5,219+i*2],[146+i*5,218+i*2]],'#333');
+  [top,lf,rt].forEach(f=>P(f,null,'rgba(60,35,10,.55)'));
+  const d=sp.dmg;
+  if(d==='wet'){x.save();x.beginPath();rt.concat().forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.moveTo(...top[0]);top.forEach(p=>x.lineTo(...p));x.clip();
+    for(let i=0;i<9;i++){const cx=270+r()*80,cy=170+r()*85,rr=16+r()*26;const gg=x.createRadialGradient(cx,cy,2,cx,cy,rr);gg.addColorStop(0,'rgba(60,32,10,.55)');gg.addColorStop(.8,'rgba(60,32,10,.38)');gg.addColorStop(1,'rgba(60,32,10,0)');x.fillStyle=gg;x.beginPath();x.arc(cx,cy,rr,0,7);x.fill()}
+    x.strokeStyle='rgba(50,25,5,.5)';x.lineWidth=2;x.beginPath();x.moveTo(262,208);x.bezierCurveTo(290,190,320,240,352,214);x.stroke();x.restore()}
+  if(d==='dent'){x.save();x.beginPath();rt.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.clip();
+    const gg=x.createRadialGradient(300,228,4,300,228,46);gg.addColorStop(0,'rgba(30,15,0,.65)');gg.addColorStop(.7,'rgba(30,15,0,.25)');gg.addColorStop(1,'rgba(30,15,0,0)');x.fillStyle=gg;x.beginPath();x.ellipse(300,228,48,34,-.35,0,7);x.fill();
+    x.strokeStyle='rgba(255,235,200,.75)';x.lineWidth=3;x.beginPath();x.arc(306,222,40,3.6,5.2);x.stroke();
+    x.strokeStyle='rgba(40,20,0,.7)';x.lineWidth=2;x.beginPath();x.moveTo(262,240);x.lineTo(290,226);x.lineTo(318,236);x.lineTo(346,214);x.stroke();x.restore()}
+  if(d==='tear'){const pts=[];for(let i=0;i<=10;i++){pts.push([268+i*8,206+i*-3+(i%2?9:-7)])}for(let i=10;i>=0;i--){pts.push([268+i*8,236+i*-3+(i%2?-6:8)])}
+    P(pts,'#efe3c8','#3b2008');x.fillStyle='rgba(30,15,0,.35)';x.beginPath();x.moveTo(...pts[0]);for(let i=1;i<=10;i++)x.lineTo(...pts[i]);x.lineTo(348,190);x.lineTo(268,214);x.fill();
+    P([[268,236],[300,226],[296,262],[272,262]],'#a8773f','#3b2008')}
+  if(d==='crush'){P([[318,120],[370,140],[370,196],[346,182],[332,156]],'#6d4823','#2f1a06');
+    x.strokeStyle='#2f1a06';x.lineWidth=2;[[[346,182],[318,214],[330,240]],[[332,156],[300,170],[288,200]],[[352,190],[364,232]]].forEach(l=>{x.beginPath();x.moveTo(...l[0]);l.slice(1).forEach(p=>x.lineTo(...p));x.stroke()})}
+  x.restore();
+  const im=x.getImageData(0,0,W,H),px=im.data;
+  for(let i=0;i<px.length;i+=4){const n=(r()-.5)*(sp.noise??12);px[i]+=n;px[i+1]+=n;px[i+2]+=n}
+  if(sp.blur)for(let k=0;k<3;k++)boxBlur(px,W,H,sp.blur);
+  if(sp.dark)for(let i=0;i<px.length;i+=4){px[i]*=sp.dark;px[i+1]*=sp.dark;px[i+2]*=sp.dark}
+  if(sp.bright)for(let i=0;i<px.length;i+=4)for(let c=0;c<3;c++)px[i+c]=255-(255-px[i+c])*sp.bright;
+  x.putImageData(im,0,0);return cv}
+
+/* ---------- CV-Q: aturan kualitas gambar yang benar-benar dihitung ---------- */
+function cvq(cv){const w=240,h=Math.max(1,Math.round(cv.height*w/cv.width));const s=document.createElement('canvas');s.width=w;s.height=h;const x=s.getContext('2d');x.drawImage(cv,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);let m=0;for(let i=0;i<w*h;i++){g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];m+=g[i]}m/=w*h;
+  let n=0,sum=0,sq=0;for(let y=1;y<h-1;y++)for(let xx=1;xx<w-1;xx++){const i=y*w+xx,l=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];sum+=l;sq+=l*l;n++}
+  const sharp=sq/n-(sum/n)**2;let issue='';
+  if(m<BR_MIN)issue='Terlalu gelap';else if(m>BR_MAX)issue='Terlalu terang';else if(sharp<SH_MIN)issue='Buram';
+  return{ok:!issue,issue,sharp:Math.round(sharp*10)/10,bright:Math.round(m)}}
+const GUIDE={'Buram':'Pegang ponsel dengan stabil, ketuk layar untuk fokus, dan ambil dari jarak ±50 cm.','Terlalu gelap':'Pindah ke tempat terang atau nyalakan lampu; hindari bayangan menutupi kemasan.','Terlalu terang':'Hindari sinar matahari langsung atau flash yang memantul di plastik kemasan.'};
+function mkPhoto(slot,spec){const cv=drawPhoto(spec);return{slot,spec,src:cv.toDataURL('image/jpeg',.86),q:cvq(cv)}}
+
+/* ---------- data fiktif ---------- */
+const VIEW=['luar','samping','label'],SLOTN=['Foto 1 · kemasan luar','Foto 2 · sisi kerusakan','Foto 3 · label & isi'];
+const ph=(dmg,seed,mods=[{},{},{}],n=3)=>Array.from({length:n},(_,i)=>mkPhoto(SLOTN[i],Object.assign({dmg,seed:seed*10+i,view:VIEW[i]},mods[i]||{})));
+let clock=9*60+41;const tick=()=>{const t=`${String(Math.floor(clock/60)).padStart(2,'0')}:${String(clock%60).padStart(2,'0')}`;clock++;return t};
+let S;
+function seed(){
+  const C=(o)=>Object.assign({status:'menunggu',hist:[],retries:0,appeal:false,aiDown:false,manual:false,unassessable:false,reupReq:false,mine:false,video:false,decision:null,corr:{},opened:{},draft:null,sim:false},o);
+  const cl=[
+    C({id:'15',t:'07:40',item:'Kotak makan kaca',value:119000,svc:'Hemat · tanpa asuransi',day:1,photos:ph('crush',15),scores:{pecah:82,penyok:52,sobek:6,basah:3},area:'crush',status:'disetujui',
+      decision:{act:'setujui',by:'P-0142',t:'08:05',reason:'Sudut kemasan remuk dan isi pecah terlihat pada foto 1–3; sesuai ketentuan barang rusak.',corr:{pecah:'konfirmasi',penyok:'konfirmasi'},material:false},
+      hist:[['07:40','Sistem','Klaim & 3 berkas diterima'],['07:40','CV-Q','3/3 foto layak'],['07:41','CV-D','Rekomendasi dibuat'],['08:01','P-0142','Klaim dibuka'],['08:05','P-0142','Keputusan: Setujui']]}),
+    C({id:'21',t:'08:14',item:'Rak buku lipat',value:289000,svc:'Standar · tanpa asuransi',day:1,photos:ph('dent',21),scores:{penyok:88,sobek:9,basah:5,pecah:3},area:'dent',
+      reasons:['Lekukan cekung dan garis lipatan pada sisi kanan kemasan.','3 dari 3 foto layak dianalisis.']}),
+    C({id:'37',t:'08:22',item:'Set sprei katun',value:189000,svc:'Standar · tanpa asuransi',day:2,video:true,photos:ph('wet',37,[{},{},{blur:7}]),scores:{basah:86,penyok:41,sobek:12,pecah:4},area:'wet',
+      reasons:['Noda gelap dan perubahan tekstur pada sisi atas dan kanan kemasan.','1 dari 3 foto buram sehingga tidak dianalisis.']}),
+    C({id:'40',t:'08:31',item:'Earphone nirkabel',value:249000,svc:'Hemat · tanpa asuransi',day:3,mine:true,photos:ph('tear',40,[{blur:6,dark:.22},{blur:7},{}]),scores:null,area:'tear',status:'ditahan'}),
+    C({id:'52',t:'08:47',item:'Sepatu lari',value:459000,svc:'Standar · tanpa asuransi',day:4,photos:ph('tear',52),scores:{sobek:68,penyok:22,basah:7,pecah:2},area:'tear',status:'diproses',
+      reasons:['Garis robekan bergerigi dan lapisan dalam karton terlihat.','Keyakinan sobek berada di zona ragu (di bawah ambang tinggi).']}),
+    C({id:'58',t:'09:02',item:'Lampu meja',value:175000,svc:'Standar · tanpa asuransi',day:5,retries:1,photos:ph('none',58,[{dark:.6},{dark:.62},{dark:.6}]),scores:{penyok:31,pecah:28,sobek:10,basah:6},area:null,
+      reasons:['Tidak ada pola kerusakan yang menonjol pada kemasan.','Foto agak redup; pembeli sudah satu kali mengunggah ulang.']}),
+    C({id:'63',t:'09:10',item:'Botol minum',value:129000,svc:'Hemat · tanpa asuransi',day:2,photos:ph('dent',63),scores:{penyok:91,sobek:7,basah:4,pecah:2},area:'dent',
+      reasons:['Lekukan jelas pada sisi kanan kemasan.','3 dari 3 foto layak dianalisis.']}),
+    C({id:'71',t:'09:18',item:'Blender mini',value:320000,svc:'Standar · tanpa asuransi',day:1,aiDown:true,photos:ph('crush',71),scores:null,area:null}),
+    C({id:'84',t:'09:26',item:'Monitor 24 inci',value:2350000,svc:'Standar · dengan Asuransi Pengiriman',day:1,video:true,photos:ph('crush',84),scores:{pecah:79,penyok:63,sobek:15,basah:4},area:'crush',
+      reasons:['Sudut atas kemasan remuk dengan retakan menjalar ke sisi samping.','Nilai klaim di atas batas kewenangan petugas.']}),
+    C({id:'92',t:'07:55',item:'Jaket parasut',value:210000,svc:'Standar · tanpa asuransi',day:6,photos:ph('none',92),scores:{penyok:18,sobek:12,basah:9,pecah:2},area:null,status:'eskalasi',appeal:true,
+      decision:{act:'tolak',by:'P-0118',t:'08:20',reason:'Foto tidak menunjukkan kerusakan kemasan; pembeli tidak melampirkan video unboxing.',policy:'Bukti tidak menunjukkan kerusakan',corr:{},material:false},
+      reasons:['Tidak ada pola kerusakan yang menonjol pada kemasan.']})
+  ];
+  const H={'21':[['08:14','Sistem','Klaim & 3 berkas diterima'],['08:14','CV-Q','3/3 foto layak'],['08:15','CV-D','Rekomendasi dibuat']],
+    '37':[['08:22','Sistem','Klaim & 4 berkas diterima'],['08:22','CV-Q','1 foto tidak layak (buram) dikecualikan'],['08:23','CV-D','Rekomendasi dibuat']],
+    '40':[['08:31','Sistem','Klaim & 3 berkas diterima'],['08:31','CV-Q','2 foto tidak layak'],['08:31','Sistem','Permintaan unggah ulang dikirim ke pembeli']],
+    '52':[['08:47','Sistem','Klaim & 3 berkas diterima'],['08:48','CV-D','Rekomendasi dibuat'],['09:30','P-0142','Klaim dibuka']],
+    '58':[['08:40','Sistem','Klaim diterima'],['08:40','CV-Q','2 foto tidak layak, unggah ulang diminta'],['09:02','Pembeli','Foto diunggah ulang'],['09:03','CV-D','Rekomendasi dibuat']],
+    '63':[['09:10','Sistem','Klaim & 3 berkas diterima'],['09:11','CV-D','Rekomendasi dibuat']],
+    '71':[['09:15','Tim teknologi','Layanan AI gangguan, klaim masuk dialihkan ke jalur manual'],['09:18','Sistem','Klaim & 3 berkas diterima (tanpa analisis AI)']],
+    '84':[['09:26','Sistem','Klaim, 3 foto & video diterima'],['09:27','CV-D','Rekomendasi dibuat']],
+    '92':[['07:55','Sistem','Klaim diterima'],['07:56','CV-D','Rekomendasi dibuat'],['08:20','P-0118','Keputusan: Tolak'],['09:12','Pembeli','Keberatan diajukan']]};
+  cl.forEach(c=>{if(H[c.id])c.hist=H[c.id];c.token='RX-'+(parseInt(c.id)*7919).toString(16).toUpperCase().slice(0,3)+'•••'});
+  const ad=[['07:40','Sistem','KLM-••••15','Klaim diterima; CV-Q 3/3 layak'],['08:05','P-0142','KLM-••••15','Setujui · alasan tercatat'],['08:20','P-0118','KLM-••••92','Tolak · rujukan: Bukti tidak menunjukkan kerusakan'],['09:12','Pembeli','KLM-••••92','Keberatan diajukan → T-06 Eskalasi'],['09:15','S-0007','Semua klaim','Fallback manual diaktifkan (gangguan layanan AI)'],['09:25','S-0007','Semua klaim','Layanan AI dipulihkan; fallback dinonaktifkan']];
+  S={aiOn:true,role:'P-0142',sel:'37',view:'antrean',filter:'aktif',cfg:{hi:75,lo:40,limit:500000,ver:1},claims:cl,
+     audit:ad.map(a=>({t:a[0],by:a[1],obj:a[2],msg:a[3],model:MODEL,set:'T-2027-01'})),seq:95,cust:{scr:'home'},bts:[],photoSel:0};
+}
+const setName=()=>'T-2027-'+String(S.cfg.ver).padStart(2,'0');
+const cid=c=>'KLM-••••'+c.id;
+const get=id=>S.claims.find(c=>c.id===id);
+function log(c,by,msg,hist=msg){const t=tick();S.audit.push({t,by,obj:c?cid(c):'Semua klaim',msg,model:MODEL,set:setName()});if(c)c.hist.push([t,by,hist]);return t}
+
+/* ---------- aturan triase tertulis ---------- */
+const RULES=[
+ ['T-00','Layanan AI nonaktif (saklar fallback) atau klaim dialihkan manual','Manual (fallback)','manual'],
+ ['T-01','Kurang dari 2 foto layak (CV-Q) dan belum pernah unggah ulang, atau petugas meminta unggah ulang','Menunggu unggah ulang','unggah'],
+ ['T-02','Foto tetap tidak layak setelah unggah ulang','Perlu ditinjau (pemeriksaan manual)','perlu'],
+ ['T-03','Ada label berstatus ragu (ambang ragu ≤ keyakinan < ambang tinggi)','Perlu ditinjau','perlu'],
+ ['T-04','Tidak ada label di atas ambang ragu, atau ditandai "tidak dapat dinilai"','Perlu ditinjau','perlu'],
+ ['T-05','Nilai klaim melebihi batas kewenangan petugas','Eskalasi supervisor','eskalasi'],
+ ['T-06','Ada keberatan pembeli/penjual atas keputusan','Eskalasi supervisor','eskalasi'],
+ ['T-07','≥2 foto layak, ≥1 label keyakinan tinggi, tidak ada label ragu','Standar','standar']];
+const okCount=c=>c.photos.filter(p=>p.q.ok).length;
+const aiAvail=c=>S.aiOn&&!c.aiDown&&!c.manual;
+function triage(c){
+  if((c.status==='disetujui'||c.status==='ditolak')&&!c.appeal)return{q:'selesai',rule:'',why:'Keputusan sudah ditetapkan'};
+  if(c.appeal)return{q:'eskalasi',rule:'T-06',why:'Keberatan pembeli atas keputusan sebelumnya'};
+  if(c.status==='eskalasi')return{q:'eskalasi',rule:'Manual',why:'Dieskalasi oleh petugas'};
+  if(c.value>S.cfg.limit)return{q:'eskalasi',rule:'T-05',why:`Nilai ${rp(c.value)} > batas kewenangan ${rp(S.cfg.limit)}`};
+  if(c.reupReq)return{q:'unggah',rule:'T-01',why:'Petugas meminta unggah ulang'};
+  if(!aiAvail(c))return{q:'manual',rule:'T-00',why:!S.aiOn?'Saklar fallback aktif: layanan AI dinonaktifkan':c.aiDown?'Masuk saat layanan AI gangguan':'Dialihkan ke proses manual oleh petugas'};
+  if(okCount(c)<2)return c.retries<1?{q:'unggah',rule:'T-01',why:'Kurang dari 2 foto layak'}:{q:'perlu',rule:'T-02',why:'Foto tetap tidak layak setelah unggah ulang'};
+  const sc=c.scores||{};const mx=Math.max(0,...Object.values(sc));
+  if(c.unassessable||mx<S.cfg.lo)return{q:'perlu',rule:'T-04',why:c.unassessable?'Ditandai "tidak dapat dinilai" oleh petugas':'Tidak ada kategori dengan keyakinan memadai'};
+  const ragu=LBL.filter(l=>sc[l]>=S.cfg.lo&&sc[l]<S.cfg.hi);
+  if(ragu.length)return{q:'perlu',rule:'T-03',why:'Label ragu: '+ragu.map(l=>LN[l]).join(', ')};
+  return{q:'standar',rule:'T-07',why:'Bukti layak dan kategori jelas'};
+}
+const QP={eskalasi:['in','↑ Eskalasi'],perlu:['wn','◆ Perlu ditinjau'],standar:['ok','● Standar'],unggah:['gr','⟲ Menunggu unggah ulang'],manual:['gr','⏻ Manual (fallback)'],selesai:['gr','✓ Selesai']};
+const RANK={eskalasi:0,perlu:1,manual:2,standar:3,unggah:4,selesai:5};
+const STN={menunggu:'Menunggu',diproses:'Diproses',ditahan:'Ditahan',disetujui:'Disetujui',ditolak:'Ditolak',eskalasi:'Eskalasi'};
+const tier=v=>v>=S.cfg.hi?['ok','▲ Keyakinan tinggi']:v>=S.cfg.lo?['wn','◆ Ragu']:['gr','● Rendah'];
+const pill=(k,t)=>`<span class="pill ${k}">${t}</span>`;
+function topLabel(c){if(!aiAvail(c)||!c.scores)return'—';if(c.unassessable)return'Tidak dapat dinilai';const [l,v]=Object.entries(c.scores).sort((a,b)=>b[1]-a[1])[0];return v>=S.cfg.lo?LN[l]:'Tidak dapat dinilai'}
+function photoPill(c){if(!aiAvail(c))return pill('gr','AI nonaktif');const n=okCount(c),t=c.photos.length;if(n<2)return pill('bd','✕ Tidak layak');if(n<t)return pill('ok','✓ Layak')+`<span class="rule">${t-n} foto dikecualikan</span>`;return pill('ok','✓ Layak')}
+const canDecide=c=>{const q=triage(c).q;if(q==='selesai')return false;if(S.role.startsWith('S'))return true;return q!=='eskalasi'};
+
+/* ---------- render: header ---------- */
+function header(){
+  const cons=S.view!=='pembeli'&&S.view!=='panduan';
+  $('#m-pembeli').setAttribute('aria-current',S.view==='pembeli');$('#m-konsol').setAttribute('aria-current',cons);$('#m-panduan').setAttribute('aria-current',S.view==='panduan');
+  $('#sub').textContent=S.view==='pembeli'?'Simulasi aplikasi pembeli · pengajuan klaim':S.view==='panduan'?'Alur skenario untuk presentasi':'Konsol petugas klaim · decision support';
+  $('#hpills').innerHTML=cons?`<button class="hp" data-go="aturan" title="Status layanan AI">Mode AI: ${S.aiOn?'Aktif':'Nonaktif (fallback)'} <i class="dot ${S.aiOn?'':'off'}"></i></button>
+   <label class="hp">Peran: <select id="role" aria-label="Peran pengguna konsol"><option value="P-0142" ${S.role==='P-0142'?'selected':''}>Petugas P-0142</option><option value="S-0007" ${S.role==='S-0007'?'selected':''}>Supervisor S-0007</option></select></label>`:'';
+}
+function side(){const it=[['antrean','Antrean klaim'],['detail','Detail & bukti'],['hasil-ai','Hasil analisis AI'],['keputusan','Keputusan & audit'],['monitoring','Monitoring'],['aturan','Pengaturan aturan']];
+  return`<nav class="side" aria-label="Menu konsol">${it.map(([k,t])=>`<button data-go="${k}" aria-current="${S.view===k}">${t}</button>`).join('')}<div class="sep"></div><small>Klaim terpilih: <b>${cid(get(S.sel))}</b></small></nav>`}
+
+/* ---------- konsol: antrean ---------- */
+function vQueue(){
+  const all=S.claims.map(c=>({c,t:triage(c)}));
+  const cnt=k=>all.filter(a=>a.t.q===k).length;
+  const open=all.filter(a=>a.t.q!=='selesai'&&a.t.q!=='unggah').length;
+  const F=S.filter;let rows=all.filter(a=>F==='aktif'?a.t.q!=='selesai':F==='semua'?true:a.t.q===F);
+  rows.sort((a,b)=>RANK[a.t.q]-RANK[b.t.q]||a.c.t.localeCompare(b.c.t));
+  const k=(f,l,n,cls='')=>`<button class="kpi" data-filter="${f}" aria-pressed="${F===f}"><span>${l}</span><b style="${cls}">${n}</b></button>`;
+  return`<div class="ph"><div><h2>Antrean klaim paket rusak</h2><p>Urutan berdasarkan aturan triase tertulis. Prioritas bukan keputusan; setiap klaim tetap diputuskan petugas.</p></div>
+  <div class="acts"><button class="btn" data-go="aturan">Lihat aturan triase</button></div></div>
+  ${S.aiOn?'':`<div class="warn"><span>⏻</span><div><b>Fallback manual aktif.</b> Layanan AI dinonaktifkan supervisor; semua klaim terbuka diproses manual (T-00). Rekomendasi AI tidak ditampilkan.</div></div>`}
+  <div class="kpis">${k('aktif','Menunggu ditinjau',open)}${k('perlu','Perlu ditinjau (prioritas)',cnt('perlu'),'color:var(--wnt)')}${k('eskalasi','Eskalasi supervisor',cnt('eskalasi'),'color:var(--int)')}${k('unggah','Menunggu unggah ulang',cnt('unggah'))}${k('manual','Jalur manual (fallback)',cnt('manual'))}</div>
+  <div class="chips">${[['aktif','Semua aktif'],['standar','Standar'],['selesai','Selesai'],['semua','Semua']].map(([f,l])=>`<button class="chip" data-filter="${f}" aria-pressed="${F===f}">${l}</button>`).join('')}</div>
+  <div class="tw scroll"><table class="stack"><thead><tr><th>ID klaim (tersamarkan)</th><th>Masuk</th><th>Kategori awal (AI)</th><th>Status foto</th><th>Prioritas antrean</th><th>Nilai</th><th>Status</th><th></th></tr></thead><tbody>
+  ${rows.map(({c,t})=>`<tr class="${c.id===S.sel?'sel':''}"><td class="idc">${cid(c)}</td><td>${c.t}</td><td>${topLabel(c)}</td><td>${photoPill(c)}</td><td>${pill(...QP[t.q])}<span class="rule">${t.rule?t.rule+' · ':''}${esc(t.why)}</span></td><td>${rp(c.value)}</td><td>${STN[c.status]}${c.appeal?'<span class="rule">ada keberatan</span>':''}</td><td><button class="btn sm" data-open="${c.id}">Buka</button></td></tr>`).join('')||'<tr><td colspan="8" class="mut">Tidak ada klaim pada filter ini.</td></tr>'}
+  </tbody></table></div>
+  <p class="small mut">Prototipe · data fiktif untuk ilustrasi. Antrean tidak pernah menyetujui atau menolak klaim secara otomatis.</p>`}
+
+/* ---------- konsol: detail & bukti ---------- */
+function areaBox(c,p){if(!c.area||p.spec?.view!=='luar'||!aiAvail(c)||!c.scores)return'';const A={wet:[55,44,23,26],dent:[52,50,22,22],tear:[54,48,20,22],crush:[64,28,15,26]}[c.area];return A?`<div class="area" style="left:${A[0]}%;top:${A[1]}%;width:${A[2]}%;height:${A[3]}%"></div>`:''}
+function gallery(c,withArea){const i=Math.min(S.photoSel,c.photos.length-1),p=c.photos[i];
+  return`<div class="ph-main"><img src="${p.src}" alt="${esc(p.slot)} (ilustrasi dummy)">${withArea?areaBox(c,p):''}<span class="cap">${esc(p.slot)}${p.q.ok?'':' · '+p.q.issue.toLowerCase()} · asli${withArea?'':', tanpa anotasi'}</span></div>
+  <div class="thumbs">${c.photos.map((q,j)=>`<button class="thumb" data-ph="${j}" aria-pressed="${j===i}" aria-label="Lihat ${esc(q.slot)}"><img src="${q.src}" alt=""><span class="cap">Foto ${j+1}${q.q.ok?'':' · '+q.q.issue.toLowerCase()}</span></button>`).join('')}${c.video?`<div class="vid">▶ Video unboxing<br><small>tidak dianalisis AI</small></div>`:''}</div>`}
+function crumbs(c,x){return`<div class="crumb">Antrean klaim › ${cid(c)}${x?' › '+x:''}</div>`}
+function vDetail(){const c=get(S.sel),t=triage(c);
+  return`<div class="ph"><div>${crumbs(c)}<h2>Detail klaim dan bukti</h2></div><div class="acts">
+   <button class="btn out" data-act="reup" ${t.q==='selesai'||t.q==='unggah'?'disabled':''}>Minta unggah ulang</button><button class="btn pri" data-go="hasil-ai">Lanjut ke hasil AI →</button></div></div>
+  <div class="g2"><div class="card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">Bukti foto / video dari pembeli</h3><span class="mut small">${c.photos.length+(c.video?1:0)} berkas · diunggah ${c.t}</span></div>${gallery(c,false)}</div>
+  <div class="col">
+   <div class="card"><h3>Status kualitas bukti (CV-Q)</h3><div class="rows">
+    ${c.photos.map(p=>`<div class="row"><span>${esc(p.slot)}<span class="rule">ketajaman ${p.q.sharp} (min ${SH_MIN}) · kecerahan ${p.q.bright} (${BR_MIN}–${BR_MAX})</span></span>${!aiAvail(c)?pill('gr','Tidak diperiksa'):p.q.ok?pill('ok','✓ Layak'):pill('bd','✕ '+p.q.issue)}</div>`).join('')}
+    ${c.video?`<div class="row"><span>Video unboxing</span>${pill('gr','Tidak dianalisis AI')}</div>`:''}</div>
+    ${!aiAvail(c)?'<p class="small mut" style="margin-bottom:0">AI nonaktif untuk klaim ini; petugas memeriksa mutu bukti secara manual.</p>':''}</div>
+   <div class="card"><h3>Metadata relevan</h3><dl><dt>Token resi</dt><dd>${c.token}</dd><dt>Barang</dt><dd>${esc(c.item)}</dd><dt>Nilai klaim</dt><dd>${rp(c.value)}${c.value>S.cfg.limit?' '+pill('in','di atas kewenangan petugas'):''}</dd><dt>Layanan</dt><dd>${c.svc}</dd><dt>Diajukan</dt><dd>Hari ke-${c.day} dari batas 14 hari</dd><dt>Kanal</dt><dd>Formulir terstruktur</dd><dt>Antrean</dt><dd>${pill(...QP[t.q])} <span class="rule">${t.rule} · ${esc(t.why)}</span></dd></dl></div>
+   <div class="card"><h3>Riwayat bukti & tindakan</h3><ul class="hist">${c.hist.map(h=>`<li><time>${h[0]}</time><span><b>${esc(h[1])}</b> · ${esc(h[2])}</span></li>`).join('')}</ul></div>
+  </div></div>`}
+
+/* ---------- konsol: hasil AI ---------- */
+function vAI(){const c=get(S.sel),t=triage(c);
+  const head=`<div class="ph"><div>${crumbs(c,'Hasil AI')}<h2>Hasil analisis AI (rekomendasi)</h2></div><span class="pill in">Model CV-D v0.3 · set ambang ${setName()}</span></div>`;
+  if(!aiAvail(c))return head+`<div class="ai-off"><h3>⏻ Rekomendasi AI tidak tersedia untuk klaim ini</h3><p class="mut">${esc(t.why)}. Klaim diproses seperti proses manual saat ini: periksa foto asli pada layar Detail & bukti, lalu tetapkan keputusan.</p><button class="btn pri" data-go="keputusan">Lanjut ke keputusan</button></div>`;
+  if(!c.scores)return head+`<div class="ai-off"><h3>CV-D belum dijalankan</h3><p class="mut">Kurang dari 2 foto lolos pemeriksaan kualitas (CV-Q), sehingga klasifikasi kerusakan tidak dijalankan. ${t.q==='unggah'?'Klaim menunggu unggah ulang dari pembeli.':'Petugas menilai bukti secara manual.'}</p><button class="btn" data-go="detail">Lihat bukti</button></div>`;
+  const sc=c.scores,ord=LBL.slice().sort((a,b)=>sc[b]-sc[a]);
+  const col=v=>v>=S.cfg.hi?'var(--or)':v>=S.cfg.lo?'#f59e0b':'#98a2b3';
+  const tiers=ord.map(l=>{const [k,n]=tier(sc[l]);return{k,n,l}});
+  const grp={ok:tiers.filter(x=>x.k==='ok'),wn:tiers.filter(x=>x.k==='wn'),gr:tiers.filter(x=>x.k==='gr')};
+  return head+`<div class="warn"><span>⚠</span><div><b>Rekomendasi, bukan keputusan.</b> Hasil AI dapat keliru. Periksa foto asli di sebelah kiri sebelum menetapkan keputusan. Penolakan selalu memerlukan alasan tertulis dari petugas.${c.sim?' <b>Skor untuk foto unggahan sendiri disimulasikan.</b>':''}</div></div>
+  <div class="g2"><div class="card"><h3>Foto asli <span class="mut" style="font-weight:400">· berdampingan dengan rekomendasi, kotak putus-putus = area indikatif bila tersedia</span></h3>${gallery(c,true)}</div>
+  <div class="col">
+   <div class="card"><h3>Kategori kerusakan kemasan (multi-label)</h3>
+    ${ord.map(l=>`<div class="bar"><div class="row"><span>${LN[l]}</span><span>${sc[l]}%${c.corr[l]==='hapus'?' · dikoreksi petugas':''}</span></div><div class="track" role="img" aria-label="${LN[l]} ${sc[l]} persen"><div class="fill" style="width:${sc[l]}%;background:${col(sc[l])}"></div><i class="th" style="left:${S.cfg.lo}%"></i><i class="th" style="left:${S.cfg.hi}%"></i></div></div>`).join('')}
+    <div class="chips" style="margin:6px 0 0">${grp.ok.length?pill('ok','▲ Keyakinan tinggi: '+grp.ok.map(x=>LN[x.l]).join(', ')):''} ${grp.wn.length?pill('wn','◆ Ragu: '+grp.wn.map(x=>LN[x.l]).join(', ')):''} ${grp.gr.length?pill('gr','● Rendah: '+(grp.gr.length>1?'lainnya':LN[grp.gr[0].l])):''}</div>
+    <p class="small mut" style="margin:8px 0 0">Garis tipis = ambang ragu ${S.cfg.lo}% dan ambang tinggi ${S.cfg.hi}% (ilustratif, ditetapkan pemilik proses).</p></div>
+   <div class="card"><h3>Alasan & batasan</h3><ul style="margin:0;padding-left:20px">${(c.reasons||['Skor dari foto unggahan pembeli (simulasi).']).map(r=>`<li>${esc(r)}</li>`).join('')}<li>Model tidak menilai isi paket, keaslian produk, atau penyebab/lokasi kerusakan.</li><li>Skor risiko kecurangan tidak ditampilkan pada MVP.</li></ul></div>
+   <div class="card"><div class="row"><div><b>Saran antrean:</b> ${pill(...QP[t.q])}<span class="rule">Aturan ${t.rule}: ${esc(t.why)}</span></div>
+    <button class="btn" data-act="unassess">${c.unassessable?'Batalkan "tidak dapat dinilai"':'Tandai "tidak dapat dinilai"'}</button></div>
+    <div style="margin-top:12px"><button class="btn pri" data-go="keputusan">Lanjut ke keputusan →</button></div></div>
+  </div></div>`}
+
+/* ---------- konsol: keputusan & audit ---------- */
+const POL=['Bukti tidak menunjukkan kerusakan kemasan','Klaim melewati batas 14 hari [S1]','Kemasan dari penjual tidak memenuhi standar [S3]','Bukti tidak lengkap setelah permintaan unggah ulang','Lainnya (jelaskan di alasan)'];
+function vDecide(){const c=get(S.sel),t=triage(c),sup=S.role.startsWith('S');
+  const d=c.draft||(c.draft={act:'',reason:'',policy:'',note:'',checked:false,corr:Object.assign({},c.corr),add:[]});
+  const over=c.value>S.cfg.limit&&!sup,esk=t.q==='eskalasi'&&!sup,done=t.q==='selesai';
+  const recs=aiAvail(c)&&c.scores?LBL.filter(l=>c.scores[l]>=S.cfg.lo):[];
+  const auth=`<div class="card"><h3>Jejak audit</h3><dl><dt>Versi model</dt><dd>${MODEL}</dd><dt>Ambang aktif</dt><dd>Set ${setName()}</dd><dt>Rekomendasi</dt><dd>${aiAvail(c)&&c.scores?LBL.filter(l=>c.scores[l]>=S.cfg.lo).map(l=>`${LN[l]} (${c.scores[l]}%)`).join(', ')||'Tidak ada label di atas ambang':'Tidak ada (AI tidak dipakai)'}</dd><dt>Antrean</dt><dd>${QP[t.q][1].slice(2)} (${t.rule||'—'})</dd><dt>Pengguna</dt><dd>${S.role}</dd><dt>Waktu</dt><dd>Dicatat otomatis</dd></dl></div>
+   <div class="card"><h3>Riwayat tindakan</h3><ul class="hist">${c.hist.map(h=>`<li><time>${h[0]}</time><span><b>${esc(h[1])}</b> · ${esc(h[2])}</span></li>`).join('')}</ul></div>
+   <div class="note small">Keputusan final berada pada petugas/organisasi. Semua perubahan tersimpan untuk audit dan evaluasi model. Log bersifat hanya-tambah (tidak dapat diubah).</div>`;
+  const head=`<div class="ph"><div>${crumbs(c,'Keputusan')}<h2>Keputusan petugas dan jejak audit</h2></div><div class="acts"><button class="btn dng" data-act="manual" ${!aiAvail(c)||done?'disabled':''}>⏻ Alihkan ke proses manual</button></div></div>`;
+  if(done){const x=c.decision;return head+`<div class="g2"><div class="card"><h3>Keputusan sudah ditetapkan</h3><p>${pill(x.act==='setujui'?'ok':'bd',x.act==='setujui'?'✓ Disetujui':'✕ Ditolak')} oleh <b>${x.by}</b> pukul ${x.t}</p><dl><dt>Alasan</dt><dd>${esc(x.reason)}</dd>${x.policy?`<dt>Rujukan</dt><dd>${esc(x.policy)}</dd>`:''}<dt>Koreksi label</dt><dd>${Object.entries(x.corr||{}).map(([l,v])=>`${LN[l]}: ${v}`).join(', ')||'—'}</dd></dl><p class="small mut">Untuk mengubah keputusan, pembeli dapat mengajukan keberatan sehingga kasus dieskalasi ke supervisor (T-06).</p></div><div class="col">${auth}</div></div>`}
+  const opt=(a,cls,ic,ti,sub,dis)=>`<button class="opt ${cls}" data-dact="${a}" aria-pressed="${d.act===a}" ${dis?'disabled':''}><b>${ic} ${ti}</b><span>${sub}</span></button>`;
+  const allL=LBL.filter(l=>!recs.includes(l));
+  return head+`<div class="g2"><div class="card">
+   ${c.appeal?`<div class="warn"><span>!</span><div><b>Keberatan pembeli.</b> Keputusan sebelumnya: ${c.decision?.act==='tolak'?'Tolak':'—'} oleh ${c.decision?.by||'—'} (“${esc(c.decision?.reason||'')}”). Supervisor meninjau ulang.</div></div>`:''}
+   ${esk?`<div class="warn"><span>↑</span><div><b>Menunggu supervisor.</b> Klaim ini berada di antrean eskalasi (${t.rule}). Ganti peran ke <b>Supervisor S-0007</b> di bagian atas untuk memutuskan.</div></div>`:''}
+   <h3>Keputusan (sesuai kewenangan)</h3>
+   <div class="opts">${opt('setujui','a','✓','Setujui','Kompensasi diproses sesuai kebijakan',over||esk)}${opt('tolak','r','✕','Tolak','Wajib alasan & rujukan kebijakan',esk)}${opt('eskalasi','e','↑','Eskalasi','Ke supervisor (nilai tinggi / bukti bertentangan)',sup||esk)}</div>
+   ${over?`<p class="small" style="margin-top:-4px;color:var(--int)">Nilai klaim ${rp(c.value)} melebihi batas kewenangan petugas (${rp(S.cfg.limit)}): gunakan Eskalasi.</p>`:''}
+   <div style="display:grid;grid-template-columns:repeat(${Math.min(3,c.photos.length)},minmax(0,1fr));gap:8px">${c.photos.map(p=>`<img src="${p.src}" alt="${esc(p.slot)}" style="width:100%;border-radius:8px;aspect-ratio:4/3;object-fit:cover">`).join('')}</div>
+   ${d.act==='tolak'?`<label class="f" for="pol">Rujukan kebijakan (wajib untuk penolakan)</label><select class="inp" id="pol" data-f="policy"><option value="">Pilih rujukan…</option>${POL.map(p=>`<option ${d.policy===p?'selected':''}>${p}</option>`).join('')}</select>`:''}
+   <label class="f" for="rsn">Alasan keputusan (wajib)</label><textarea id="rsn" data-f="reason" placeholder="Contoh: Kemasan basah terlihat jelas pada foto 1 & 2; sesuai ketentuan klaim barang rusak.">${esc(d.reason)}</textarea>
+   ${recs.length||aiAvail(c)&&c.scores?`<label class="f">Koreksi label AI</label><div class="chips" style="margin:0">${recs.map(l=>{const s=d.corr[l]||'';return`<button class="lchip ${s==='hapus'?'bd':s==='konfirmasi'?'ok':'gr'}" data-corr="${l}">${LN[l]} ${s==='hapus'?'✕ dihapus':s==='konfirmasi'?'✓ dikonfirmasi':'· ketuk untuk menilai'}</button>`}).join('')}
+    ${d.add.map(l=>`<button class="lchip in" data-rmadd="${l}">${LN[l]} + ditambahkan ✕</button>`).join('')}
+    ${allL.filter(l=>!d.add.includes(l)).length?`<select class="lchip gr" id="addl" aria-label="Tambah label"><option value="">+ tambah label</option>${allL.filter(l=>!d.add.includes(l)).map(l=>`<option value="${l}">${LN[l]}</option>`).join('')}</select>`:''}</div>`:''}
+   <label class="f" for="nt">Catatan internal</label><input type="text" id="nt" data-f="note" placeholder="Opsional…" value="${esc(d.note)}">
+   <label class="check"><input type="checkbox" id="chk" data-f="checked" ${d.checked?'checked':''}><span>Saya sudah memeriksa foto asli dan ketentuan layanan, bukan hanya rekomendasi AI.</span></label>
+   <div id="derr" class="err" aria-live="polite"></div>
+   <div class="acts" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-act="draft" ${esk?'disabled':''}>Simpan draf</button><button class="btn pri" data-act="decide" ${esk?'disabled':''}>Tetapkan keputusan</button></div>
+  </div><div class="col">${auth}</div></div>`}
+
+/* ---------- konsol: monitoring ---------- */
+function vMon(){const C=S.claims,ph=C.flatMap(c=>aiAvail(c)?c.photos:[]),dec=C.filter(c=>c.decision),withAI=dec.filter(c=>c.decision.hadAI!==false&&c.scores);
+  const tri=C.map(triage);const pct=(a,b)=>b?Math.round(a/b*100):0;
+  const K=[['Tingkat foto memenuhi standar','Foto layak ÷ seluruh foto yang dianalisis',ph.filter(p=>p.q.ok).length,ph.length,'Log CV-Q'],
+   ['Proporsi klaim perlu ditinjau','Klaim di antrean "perlu ditinjau" ÷ seluruh klaim',tri.filter(t=>t.q==='perlu').length,C.length,'Log triase'],
+   ['Tingkat koreksi petugas','Rekomendasi yang diubah label/triasenya ÷ rekomendasi yang ditinjau',withAI.filter(c=>c.decision.material).length,withAI.length,'Log keputusan'],
+   ['Rekomendasi dapat digunakan tanpa koreksi material','Dibaca bersama tingkat koreksi (risiko automation bias)',withAI.filter(c=>!c.decision.material).length,withAI.length,'Log keputusan'],
+   ['Tingkat keberatan','Keputusan yang diajukan keberatan ÷ seluruh keputusan',C.filter(c=>c.appeal||c.appealed).length,dec.length,'Data keberatan'],
+   ['Proporsi kasus ke proses manual','Klaim di jalur manual ÷ seluruh klaim',tri.filter(t=>t.q==='manual').length,C.length,'Log fallback']];
+  return`<div class="ph"><div><h2>Monitoring indikator (Tabel 5)</h2><p>Dihitung langsung dari data fiktif di sesi demo ini. Bukan hasil uji; baseline dan target nyata diukur sebelum pilot.</p></div></div>
+  <div class="card" style="margin-bottom:16px">${K.map(k=>`<div class="bar" style="margin-bottom:16px"><div class="row"><span>${k[0]} <span class="rule">${k[1]} · sumber: ${k[4]}</span></span><span style="font-size:22px">${pct(k[2],k[3])}% <small class="mut" style="font-size:13px">(${k[2]}/${k[3]})</small></span></div><div class="track"><div class="fill" style="width:${pct(k[2],k[3])}%;background:var(--or)"></div></div></div>`).join('')}</div>
+  <div class="card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0">Log audit lengkap</h3><span class="mut small">${S.audit.length} entri · hanya-tambah</span></div>
+  <div class="scroll"><table class="log stack"><thead><tr><th>Waktu</th><th>Pelaku</th><th>Objek</th><th>Tindakan</th><th>Model · ambang</th></tr></thead><tbody>${S.audit.slice().reverse().map(a=>`<tr><td>${a.t}</td><td>${esc(a.by)}</td><td>${esc(a.obj)}</td><td>${esc(a.msg)}</td><td class="mut">${a.model} · ${a.set}</td></tr>`).join('')}</tbody></table></div></div>`}
+
+/* ---------- konsol: aturan ---------- */
+function vRules(){const sup=S.role.startsWith('S');const f=S.cfgDraft||(S.cfgDraft=Object.assign({},S.cfg));
+  return`<div class="ph"><div><h2>Pengaturan aturan triase & fallback</h2><p>Aturan tertulis yang dapat diaudit dan diubah pemilik proses. Aturan hanya mengatur urutan antrean, bukan keputusan klaim.</p></div></div>
+  ${sup?'':`<div class="warn"><span>🔒</span><div><b>Hanya-baca untuk petugas.</b> Ambang dan saklar fallback diubah oleh supervisor/manajer layanan (RACI, Tabel 17). Ganti peran ke Supervisor S-0007 untuk mencoba.</div></div>`}
+  <div class="g2"><div class="tw scroll"><table class="stack"><thead><tr><th>ID</th><th>Kondisi</th><th>Antrean tujuan</th></tr></thead><tbody>${RULES.map(r=>`<tr><td class="idc">${r[0]}</td><td>${r[1]}</td><td>${pill(...QP[r[3]])}</td></tr>`).join('')}</tbody></table>
+   <p class="small mut" style="padding:0 14px">Urutan evaluasi: keberatan → eskalasi manual → nilai → permintaan unggah ulang → fallback → kualitas foto → keyakinan. Tidak ada aturan yang menyetujui atau menolak otomatis.</p></div>
+  <div class="col">
+   <div class="card"><h3>Saklar fallback (layanan AI)</h3><p class="small mut">Bila layanan AI atau integrasi gagal, seluruh klaim terbuka dialihkan ke antrean manual dan petugas memproses seperti proses saat ini.</p>
+    <button class="sw" role="switch" aria-checked="${S.aiOn}" data-act="ai" ${sup?'':'disabled'}>Layanan AI ${S.aiOn?'aktif':'nonaktif'} <i></i></button></div>
+   <div class="card"><h3>Ambang & kewenangan (set aktif ${setName()})</h3>
+    <label class="f" for="hi">Ambang keyakinan tinggi: <b id="vhi">${f.hi}%</b></label><input type="range" id="hi" min="50" max="95" step="1" value="${f.hi}" ${sup?'':'disabled'}>
+    <label class="f" for="lo">Ambang ragu: <b id="vlo">${f.lo}%</b></label><input type="range" id="lo" min="10" max="70" step="1" value="${f.lo}" ${sup?'':'disabled'}>
+    <label class="f" for="lim">Batas kewenangan petugas: <b id="vlim">${rp(f.limit)}</b></label><input type="range" id="lim" min="100000" max="3000000" step="50000" value="${f.limit}" ${sup?'':'disabled'}>
+    <p class="small mut" id="prev"></p>
+    <div class="acts"><button class="btn pri" data-act="savecfg" ${sup?'':'disabled'}>Aktifkan sebagai set baru</button><button class="btn" data-act="resetcfg" ${sup?'':'disabled'}>Batalkan</button></div>
+    <p class="small mut">Nilai di sini ilustratif. Pada implementasi, ambang ditetapkan pada validation set berdasarkan biaya kesalahan dan kapasitas petugas, dan perubahan dicatat sebagai set baru di log audit.</p></div>
+  </div></div>`}
+
+/* ---------- aplikasi pembeli ---------- */
+const ORD=[{id:'o1',item:'Blender portabel',toko:'Toko Dapur Rapi',value:349000,svc:'Standar · tanpa asuransi',day:2},
+ {id:'o2',item:'Monitor 27 inci',toko:'Gadget Nusantara',value:2890000,svc:'Standar · dengan Asuransi Pengiriman',day:1},
+ {id:'o3',item:'Kemeja linen',toko:'Linen Lokal',value:159000,svc:'Hemat · tanpa asuransi',day:16}];
+const SAMP=[{k:'wet',n:'Kemasan basah (jelas)'},{k:'tear',n:'Kemasan sobek (jelas)'},{k:'dent',n:'Kemasan penyok (jelas)'},{k:'crush',n:'Sudut remuk (jelas)'},{k:'wet',n:'Foto buram (goyang)',blur:7},{k:'wet',n:'Foto terlalu gelap',dark:.2}];
+const PRE={wet:{basah:84,penyok:22,sobek:9,pecah:3},tear:{sobek:81,penyok:35,basah:6,pecah:5},dent:{penyok:58,sobek:14,basah:8,pecah:6},crush:{pecah:77,penyok:66,sobek:12,basah:4},none:{penyok:18,sobek:12,basah:9,pecah:2}};
+function bts(m){S.bts.push(m);if(S.bts.length>14)S.bts.shift()}
+function custClaims(){return S.claims.filter(c=>c.mine).sort((a,b)=>b.t.localeCompare(a.t))}
+function custStatus(c){const t=triage(c);
+  if(t.q==='unggah')return['bd','Perlu tindakan: unggah ulang foto'];if(c.status==='disetujui')return['ok','Disetujui · kompensasi diproses'];if(c.status==='ditolak'&&!c.appeal)return['bd','Ditolak'];
+  if(t.q==='eskalasi')return['in','Ditinjau supervisor'];return['wn','Sedang ditinjau petugas']}
+function abar(title,sub,back){return`<div class="abar">${back?`<button data-cs="${back}" aria-label="Kembali">←</button>`:''}<h3>${title}${sub?`<small>${sub}</small>`:''}</h3></div>`}
+function slotHtml(i,p,req,mode){const st=p&&p.busy?'':p?(p.q.ok?'okk':'bad'):'';const v=i===3;
+  return`<div class="slot ${st}"><div class="sh"><b>${v?'Video unboxing':SLOTN[i]}</b><span class="tag">${req?'wajib':'opsional'}</span></div>
+   ${p?p.busy?'<div class="scan" aria-label="Memeriksa kualitas foto"></div><p class="small mut" style="margin:6px 0 0">Memeriksa kualitas foto…</p>':v?`<p class="small" style="margin:8px 0 0">${pill('gr','Diterima')} ${esc(p.name)} · tidak dianalisis AI, ditinjau petugas</p>`:
+     `<div class="pv"><img src="${p.src}" alt="Pratinjau ${SLOTN[i]}"><div>${p.q.ok?pill('ok','✓ Foto jelas'):pill('bd','✕ '+p.q.issue)}<p class="small" style="margin:6px 0 0">${p.q.ok?'Foto dapat dipakai untuk pemeriksaan.':esc(GUIDE[p.q.issue])+' Silakan ambil ulang.'}</p></div></div>`:''}
+   <div class="ctl">${v?'':`<select class="btn sm" data-samp="${i}" aria-label="Pilih contoh foto ${i+1}"><option value="">Pakai contoh foto…</option>${SAMP.map((s,j)=>`<option value="${j}">${s.n}</option>`).join('')}</select>`}
+    <span class="btn sm filebtn">${p&&!p.busy?'Ganti':'Unggah'} dari perangkat<input type="file" accept="${v?'video/*':'image/*'}" data-file="${i}" aria-label="Unggah ${v?'video':'foto '+(i+1)}"></span></div></div>`}
+function vCust(){const u=S.cust;let scr='';
+  const steps=n=>`<div class="steps" aria-label="Langkah ${n} dari 4">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
+  if(u.scr==='home'){const L=custClaims();
+    scr=abar('Klaim paket rusak','Akun: Rina (pembeli fiktif)')+`<div class="sbody">
+     <button class="btn pri" data-cs="order" style="width:100%">+ Ajukan klaim baru</button>
+     <div class="tipbox"><b>Sebelum mengajukan</b><ul><li>Klaim barang rusak diajukan paling lambat 14 hari kalender [S1].</li><li>Siapkan foto kemasan luar, sisi yang rusak, dan label/isi. Video unboxing disarankan [S3].</li></ul></div>
+     <b>Klaim saya</b>${L.map(c=>{const s=custStatus(c);return`<button class="ord" data-cview="${c.id}"><div class="ico">▣</div><div style="flex:1"><b>${esc(c.item)}</b><div class="small mut">${cid(c)} · diajukan ${c.t}</div><div style="margin-top:4px">${pill(...s)}</div></div></button>`}).join('')||'<p class="mut small">Belum ada klaim.</p>'}</div>`}
+  else if(u.scr==='order'){scr=abar('Pilih pesanan','Langkah 1 dari 4','home')+steps(1)+`<div class="sbody"><p class="small mut" style="margin:0">Pesanan yang sudah diterima (data fiktif).</p>
+    ${ORD.map(o=>{const exp=o.day>14;return`<button class="ord" data-ord="${o.id}" aria-pressed="${u.order===o.id}" ${exp?'disabled':''}><div class="ico">▣</div><div style="flex:1"><b>${o.item}</b><div class="small mut">${o.toko} · ${rp(o.value)}</div><div class="small mut">${o.svc}</div><div class="small" style="margin-top:3px;${exp?'color:var(--bdt)':''}">${exp?`Diterima ${o.day} hari lalu · melewati batas 14 hari [S1]`:`Diterima ${o.day} hari lalu · sisa ${14-o.day} hari`}</div></div></button>`}).join('')}
+    <button class="btn pri" data-cs="story" ${u.order?'':'disabled'}>Lanjut</button></div>`}
+  else if(u.scr==='story'){scr=abar('Ceritakan kerusakan','Langkah 2 dari 4','order')+steps(2)+`<div class="sbody"><div class="mcard">
+    <label class="f" style="margin-top:0">Apa yang Anda lihat pada paket?</label><div class="chips" style="margin:0">${['Penyok','Sobek','Basah','Pecah','Lainnya'].map(k=>`<button class="chip" data-kond="${k}" aria-pressed="${(u.kond||[]).includes(k)}">${k}</button>`).join('')}</div>
+    <label class="f" for="cdesc">Keterangan singkat</label><textarea id="cdesc" data-cf="desc" placeholder="Contoh: kardus basah di sisi atas, isi ikut lembap.">${esc(u.desc||'')}</textarea></div>
+    <button class="btn pri" data-cs="upload" ${(u.kond||[]).length?'':'disabled'}>Lanjut ke unggah bukti</button></div>`}
+  else if(u.scr==='upload'||u.scr==='reup'){const re=u.scr==='reup',c=re?get(u.claim):null;const P=u.ph||(u.ph=[]);
+    const bad=[0,1,2].filter(i=>P[i]&&!P[i].busy&&!P[i].q.ok);const need=re?[0,1,2].filter(i=>!c.photos[i]||!c.photos[i].q.ok):[0,1];
+    scr=abar(re?'Unggah ulang foto':'Unggah bukti',re?cid(c):'Langkah 3 dari 4',re?'home':'story')+(re?'':steps(3))+`<div class="sbody">
+     <div class="tipbox"><b>Panduan foto</b><ul><li>Tempat terang, tanpa flash yang memantul.</li><li>Seluruh kemasan masuk bingkai, jarak ±50 cm.</li><li>Foto sebelum kemasan dibuka, lalu label & isi.</li></ul><div style="margin-top:6px">Setiap foto langsung diperiksa ketajaman & kecerahannya.</div></div>
+     ${re?`<div class="note small">Petugas/sistem meminta foto berikut diambil ulang: <b>${need.map(i=>SLOTN[i].split(' · ')[1]).join(', ')}</b>.</div>`:''}
+     ${(re?need:[0,1,2,3]).map(i=>slotHtml(i,P[i],re||i<2)).join('')}
+     ${bad.length?`<div class="note small">${bad.length} foto belum layak. Ambil ulang sesuai panduan agar klaim cepat diperiksa. Jika tetap dikirim, klaim akan diperiksa manual oleh petugas dan bisa lebih lama.</div>`:''}
+     <button class="btn pri" data-cs="${re?'resend':'review'}" ${(re?need:[0,1]).every(i=>P[i]&&!P[i].busy)?'':'disabled'}>${re?'Kirim foto baru':'Lanjut'}</button></div>`}
+  else if(u.scr==='review'){const o=ORD.find(x=>x.id===u.order),P=u.ph;const bad=P.filter(p=>p&&p.q&&!p.q.ok).length;
+    scr=abar('Periksa & kirim','Langkah 4 dari 4','upload')+steps(4)+`<div class="sbody"><div class="mcard"><dl><dt>Barang</dt><dd>${o.item}</dd><dt>Nilai</dt><dd>${rp(o.value)}</dd><dt>Layanan</dt><dd>${o.svc}</dd><dt>Kondisi</dt><dd>${u.kond.join(', ')}</dd><dt>Bukti</dt><dd>${P.filter(Boolean).length} berkas${bad?` · <span style="color:var(--bdt)">${bad} belum layak</span>`:''}</dd></dl></div>
+     <label class="check mcard" style="margin:0"><input type="checkbox" id="cons" data-cf="cons" ${u.cons?'checked':''}><span class="small">Saya setuju foto digunakan hanya untuk pemeriksaan klaim. Wajah, alamat, dan data label akan disamarkan; akses dicatat.</span></label>
+     <button class="btn pri" data-cs="submit">Kirim klaim</button><div id="cerr" class="err"></div></div>`}
+  else if(u.scr==='claim'){const c=get(u.claim),s=custStatus(c),t=triage(c);
+    const st=[['Klaim diterima',c.t,true],['Pemeriksaan kualitas foto',t.q==='unggah'?'Ada foto yang perlu diambil ulang':okCount(c)>=2?'Foto layak':'Diteruskan ke pemeriksaan manual',t.q!=='unggah'],['Ditinjau '+(t.q==='eskalasi'?'supervisor':'petugas'),'Keputusan selalu oleh petugas, bukan otomatis',c.status==='disetujui'||c.status==='ditolak'&&!c.appeal],['Keputusan',c.decision&&!c.appeal?(c.status==='disetujui'?'Disetujui':'Ditolak')+' pukul '+c.decision.t:'Estimasi beberapa hari kerja',c.status==='disetujui'||c.status==='ditolak'&&!c.appeal]];
+    const cur=st.findIndex(x=>!x[2]);
+    scr=abar('Status klaim',cid(c),'home')+`<div class="sbody"><div class="mcard"><b>${esc(c.item)}</b><div style="margin-top:6px">${pill(...s)}</div></div>
+     ${t.q==='unggah'?`<button class="btn pri" data-reup="${c.id}">Unggah ulang foto sekarang</button>`:''}
+     <div class="mcard"><ol class="tl">${st.map((x,i)=>`<li class="${x[2]?'done':i===cur?'cur':''}"><i></i><b>${x[0]}</b><span>${esc(x[1])}</span></li>`).join('')}</ol></div>
+     ${c.status==='ditolak'&&!c.appeal?`<div class="mcard"><b>Alasan dari petugas</b><p class="small" style="margin:6px 0">${esc(c.decision.reason)}</p>${c.decision.policy?`<p class="small mut" style="margin:0">Rujukan: ${esc(c.decision.policy)}</p>`:''}<button class="btn out" data-act="appeal" style="margin-top:10px;width:100%">Ajukan keberatan</button></div>`:''}
+     ${c.status==='disetujui'?`<div class="mcard small"><b>Alasan dari petugas</b><p style="margin:6px 0 0">${esc(c.decision.reason)}</p></div>`:''}
+     <div class="mcard"><b class="small">Foto yang dikirim</b><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px">${c.photos.map(p=>`<div style="position:relative"><img src="${p.src}" alt="${esc(p.slot)}" style="width:100%;border-radius:8px;aspect-ratio:4/3;object-fit:cover;display:block"><div style="margin-top:3px">${p.q.ok?pill('ok','✓'):pill('bd','✕ '+p.q.issue)}</div></div>`).join('')}</div></div>
+     <p class="small mut" style="margin:0">Pembeli tidak melihat label atau skor AI. Rekomendasi hanya untuk petugas.</p></div>`}
+  return`<div class="cust"><div><div class="phone"><div class="screen">${scr}</div></div><p class="small mut" style="text-align:center">Simulasi layar aplikasi pembeli · data fiktif</p></div>
+   <div class="bts"><div class="card"><h3>Di balik layar (untuk presentasi)</h3><p class="small mut">Apa yang dikerjakan sistem saat pembeli berinteraksi. Klaim yang dikirim langsung masuk ke antrean di Konsol petugas.</p>
+   ${S.bts.length?`<ol>${S.bts.map(b=>`<li>${b}</li>`).join('')}</ol>`:'<p class="small">Belum ada aktivitas. Mulai dengan <b>Ajukan klaim baru</b>, atau buka klaim <b>Earphone nirkabel</b> yang meminta unggah ulang.</p>'}
+   <div class="acts" style="margin-top:12px"><button class="btn" data-go="antrean">Buka konsol petugas →</button></div></div>
+   <div class="card" style="margin-top:16px"><h3>Yang tidak dilakukan sistem</h3><ul class="small" style="margin:0;padding-left:18px"><li>Tidak menyetujui atau menolak klaim secara otomatis.</li><li>Tidak menilai keaslian produk, isi paket, atau penyebab kerusakan.</li><li>Tidak menampilkan skor risiko kecurangan.</li></ul></div></div></div>`}
+
+/* ---------- panduan demo ---------- */
+const SCN=[
+ ['Pembeli mengajukan klaim dan mendapat umpan balik kualitas foto','Menunjukkan CV-Q sebagai quality gate di sisi pembeli (Tabel 4: umpan balik segera).',
+  ['Buka <b>Aplikasi pembeli</b> → <b>Ajukan klaim baru</b> → pilih <b>Blender portabel</b> (perhatikan Kemeja linen terkunci karena lewat 14 hari).','Pilih kondisi <b>Basah</b>, lanjut ke unggah bukti.','Foto 1: pakai contoh <b>Foto buram (goyang)</b> → muncul “✕ Buram” beserta panduan. Ganti dengan <b>Kemasan basah (jelas)</b> → “✓ Foto jelas”.','Foto 2: <b>Kemasan basah (jelas)</b>. Lanjut, centang persetujuan privasi, <b>Kirim klaim</b>.','Tunjukkan panel <b>Di balik layar</b>: nilai ketajaman/kecerahan, aturan triase, dan antrean tujuan.'],'pembeli','s1'],
+ ['Petugas meninjau klaim dengan label ragu (KLM-••••37)','Menunjukkan Layar 1–4 laporan: antrean → bukti → rekomendasi → keputusan dengan koreksi label.',
+  ['Di <b>Antrean klaim</b>, buka <b>KLM-••••37</b> (Perlu ditinjau, aturan T-03).','<b>Detail & bukti</b>: Foto 3 buram dikecualikan, video tidak dianalisis AI.','<b>Hasil analisis AI</b>: Basah 86% (tinggi), Penyok 41% (ragu); baca peringatan “rekomendasi, bukan keputusan”.','<b>Keputusan & audit</b>: pilih Setujui, tulis alasan, ketuk Basah → dikonfirmasi, Penyok → dihapus, centang pemeriksaan foto asli, <b>Tetapkan keputusan</b>.','Tunjukkan jejak audit (versi model, set ambang, petugas, waktu) dan entri baru di <b>Monitoring</b>.'],'antrean','s2'],
+ ['Confidence rendah / tidak dapat dinilai (KLM-••••58)','Kasus ambigu tidak diloloskan: masuk tinjauan prioritas (T-04).',
+  ['Buka <b>KLM-••••58</b>. Semua label di bawah ambang ragu → kategori “Tidak dapat dinilai”.','Coba <b>Tolak</b> tanpa alasan → sistem menolak menyimpan. Pilih rujukan kebijakan dan tulis alasan, baru bisa ditetapkan.','Tekankan: penolakan selalu oleh manusia, wajib beralasan.'],'s3','s3'],
+ ['Klaim bernilai tinggi perlu eskalasi (KLM-••••84)','Batas kewenangan petugas dan peran supervisor (RACI Tabel 17, T-05).',
+  ['Sebagai <b>Petugas P-0142</b>, buka KLM-••••84 (Monitor, Rp2.350.000). Opsi keputusan terkunci; status “Menunggu supervisor”.','Ganti peran di kanan atas ke <b>Supervisor S-0007</b>, lalu tetapkan keputusan dengan alasan.','Opsional: buka <b>KLM-••••92</b> untuk kasus keberatan pembeli (T-06).'],'s4','s4'],
+ ['Layanan AI nonaktif (fallback manual)','Sistem tetap berjalan tanpa AI (Tabel 11, T-00).',
+  ['Ganti peran ke <b>Supervisor S-0007</b> → <b>Pengaturan aturan</b> → matikan <b>Layanan AI</b>.','Kembali ke <b>Antrean</b>: banner fallback muncul, klaim terbuka pindah ke “Manual (fallback)”, kolom kategori AI kosong.','Buka klaim mana pun → Hasil AI menampilkan “Rekomendasi AI tidak tersedia”. Petugas tetap bisa memutuskan.','Nyalakan kembali; perubahan saklar tercatat di log audit.'],'s5','s5'],
+ ['Pembeli mengunggah ulang & mengajukan keberatan','Menutup siklus pembeli: unggah ulang (T-01) dan jalur keberatan.',
+  ['Di <b>Aplikasi pembeli</b>, buka klaim <b>Earphone nirkabel</b> (Perlu tindakan) → unggah ulang dengan contoh foto jelas → klaim masuk antrean petugas.','Di konsol, tolak klaim tersebut dengan alasan. Kembali ke aplikasi pembeli: alasan terlihat, tekan <b>Ajukan keberatan</b> → klaim pindah ke Eskalasi (T-06).'],'pembeli','s6']];
+function vGuide(){return`<div style="max-width:980px;margin:0 auto"><div class="ph"><div><h2>Panduan demo: alur skenario</h2><p>Enam skenario mengikuti rencana walkthrough (Bagian 7.3 dan Tabel 7). Durasi total sekitar 8–10 menit. Tombol “Mulai” membuka layar awal tiap skenario.</p></div><div class="acts"><button class="btn" data-act="reset">Reset data demo</button></div></div>
+  <div class="note" style="margin-bottom:16px"><b>Pembuka (30 detik):</b> “SPX Smart Claim adalah rancangan sistem pendukung keputusan. AI hanya memeriksa kualitas foto (CV-Q) dan merekomendasikan kategori kerusakan kemasan (CV-D). Aturan triase mengurutkan antrean, dan keputusan akhir selalu oleh petugas. Semua data di prototipe ini fiktif.”</div>
+  <div class="scen">${SCN.map((s,i)=>`<div class="sc"><div class="n">${i+1}</div><div><h3 style="font-size:18px">${s[0]}</h3><div class="why">${s[1]}</div><ol>${s[2].map(x=>`<li>${x}</li>`).join('')}</ol><button class="btn pri sm" data-scn="${s[4]}">Mulai skenario ${i+1}</button></div></div>`).join('')}</div>
+  <div class="card" style="margin-top:16px"><h3>Penutup (30 detik)</h3><p style="margin:0">Tunjukkan <b>Monitoring</b>: indikator Tabel 5 dan log audit terisi dari aksi selama demo. Tegaskan bahwa angka hanya ilustrasi, model belum dilatih, dan langkah berikutnya adalah walkthrough dengan petugas/pakar lalu shadow mode setelah data dan izin tersedia.</p></div></div>`}
+
+/* ---------- render ---------- */
+function render(){header();const v=S.view;let h;
+  if(v==='pembeli')h=`<main style="max-width:none">${vCust()}</main>`;
+  else if(v==='panduan')h=`<main style="max-width:none">${vGuide()}</main>`;
+  else h=`<div class="shell">${side()}<main>${({antrean:vQueue,detail:vDetail,'hasil-ai':vAI,keputusan:vDecide,monitoring:vMon,aturan:vRules})[v]()}</main></div>`;
+  $('#app').innerHTML=h;if(v==='aturan')prevCfg()}
+function go(v){if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);S.view=v;render();window.scrollTo(0,0)}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+function openClaim(id,v='detail'){S.sel=id;S.photoSel=0;const c=get(id);if(!c.opened[S.role]){c.opened[S.role]=1;log(c,S.role,'Klaim dibuka (akses tercatat)','Klaim dibuka')}go(v)}
+
+/* ---------- aksi konsol ---------- */
+function decide(){const c=get(S.sel),d=c.draft,e=$('#derr');const sup=S.role.startsWith('S');
+  if(!d.act){e.textContent='Pilih keputusan terlebih dahulu.';return}
+  if((d.reason||'').trim().length<15){e.textContent='Alasan keputusan wajib diisi (minimal 15 karakter).';$('#rsn').focus();return}
+  if(d.act==='tolak'&&!d.policy){e.textContent='Penolakan wajib menyertakan rujukan kebijakan.';return}
+  if(!d.checked){e.textContent='Centang konfirmasi bahwa foto asli dan ketentuan sudah diperiksa.';return}
+  const recs=c.scores&&aiAvail(c)?LBL.filter(l=>c.scores[l]>=S.cfg.lo):[];
+  const unrated=recs.filter(l=>!d.corr[l]);
+  if(unrated.length&&d.act!=='eskalasi'){e.textContent='Nilai setiap label AI (konfirmasi atau hapus): '+unrated.map(l=>LN[l]).join(', ')+'.';return}
+  Object.entries(d.corr).forEach(([l,v])=>{if(c.corr[l]!==v){c.corr[l]=v;log(c,S.role,`Label "${LN[l]}" ${v==='hapus'?'dihapus (koreksi)':'dikonfirmasi'}`)}});
+  d.add.forEach(l=>log(c,S.role,`Label "${LN[l]}" ditambahkan (koreksi)`));
+  const material=Object.values(d.corr).includes('hapus')||d.add.length>0;
+  if(d.act==='eskalasi'){c.status='eskalasi';log(c,S.role,'Eskalasi ke supervisor · alasan: '+d.reason.trim(),'Dieskalasi ke supervisor');c.draft=null;toast('Klaim dieskalasi ke supervisor.');go('antrean');return}
+  const t=tick();clock--;const wasAppeal=c.appeal;
+  c.decision={act:d.act,by:S.role,t,reason:d.reason.trim(),policy:d.policy,corr:Object.assign({},c.corr),material,hadAI:aiAvail(c)};
+  c.status=d.act==='setujui'?'disetujui':'ditolak';if(wasAppeal){c.appeal=false;c.appealed=true}
+  log(c,S.role,`${d.act==='setujui'?'Setujui':'Tolak'}${wasAppeal?' (tinjauan keberatan)':''} · alasan: ${d.reason.trim()}${d.policy?' · rujukan: '+d.policy:''}${d.note?' · catatan: '+d.note:''}`,`Keputusan: ${d.act==='setujui'?'Setujui':'Tolak'}`);
+  if(c.mine)bts(`Petugas ${S.role} menetapkan <b>${d.act==='setujui'?'Setujui':'Tolak'}</b> untuk ${cid(c)}; status di aplikasi pembeli diperbarui beserta alasannya.`);
+  c.draft=null;toast(`Keputusan "${d.act==='setujui'?'Setujui':'Tolak'}" tercatat di jejak audit.`);render()}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-go]');if(!b||b.disabled)return;const D=b.dataset;
+  if(D.go){go(D.go);return}
+  if(D.open){openClaim(D.open);return}
+  if(D.filter){S.filter=D.filter;render();return}
+  if(D.ph){S.photoSel=+D.ph;render();return}
+  if(D.dact){const c=get(S.sel);c.draft.act=D.dact;render();return}
+  if(D.corr){const d=get(S.sel).draft;const s=d.corr[D.corr];d.corr[D.corr]=s==='konfirmasi'?'hapus':s==='hapus'?undefined:'konfirmasi';if(!d.corr[D.corr])delete d.corr[D.corr];render();return}
+  if(D.rmadd){const d=get(S.sel).draft;d.add=d.add.filter(x=>x!==D.rmadd);render();return}
+  if(D.scn){const m={s1:()=>{S.cust={scr:'home'};go('pembeli')},s2:()=>openClaim('37','antrean'),s3:()=>openClaim('58','hasil-ai'),s4:()=>{S.role='P-0142';openClaim('84','keputusan')},s5:()=>{S.role='S-0007';go('aturan')},s6:()=>{S.cust={scr:'home'};go('pembeli')}};m[D.scn]();return}
+  if(D.cs){custNav(D.cs);return}
+  if(D.ord){S.cust.order=D.ord;render();return}
+  if(D.kond){const u=S.cust;u.kond=u.kond||[];u.kond=u.kond.includes(D.kond)?u.kond.filter(x=>x!==D.kond):u.kond.concat(D.kond);render();return}
+  if(D.cview){S.cust={scr:'claim',claim:D.cview};render();return}
+  if(D.reup){S.cust={scr:'reup',claim:D.reup,ph:[]};render();return}
+  const a=D.act;if(!a)return;const c=get(S.sel);
+  if(a==='reup'){c.reupReq=true;c.status='ditahan';log(c,S.role,'Permintaan unggah ulang dikirim ke pembeli (notifikasi simulasi)');if(c.mine)bts(`Petugas meminta unggah ulang untuk ${cid(c)}.`);toast('Permintaan unggah ulang dikirim (simulasi). Klaim ditahan.');render()}
+  else if(a==='unassess'){c.unassessable=!c.unassessable;log(c,S.role,c.unassessable?'Ditandai "tidak dapat dinilai" → T-04':'Tanda "tidak dapat dinilai" dibatalkan');render()}
+  else if(a==='manual'){c.manual=true;log(c,S.role,'Klaim dialihkan ke proses manual (T-00)');toast('Klaim dialihkan ke proses manual.');render()}
+  else if(a==='draft'){log(c,S.role,'Draf keputusan disimpan');toast('Draf disimpan.');render()}
+  else if(a==='decide')decide();
+  else if(a==='ai'){S.aiOn=!S.aiOn;log(null,S.role,S.aiOn?'Layanan AI diaktifkan kembali; fallback dinonaktifkan':'Saklar fallback: layanan AI dinonaktifkan, semua klaim ke antrean manual');toast(S.aiOn?'Layanan AI aktif kembali.':'Fallback aktif: semua klaim ke jalur manual.');render()}
+  else if(a==='savecfg'){const f=S.cfgDraft;if(f.lo>=f.hi){toast('Ambang ragu harus lebih kecil dari ambang tinggi.');return}S.cfg={...f,ver:S.cfg.ver+1};S.cfgDraft=null;log(null,S.role,`Set ambang ${setName()} diaktifkan: tinggi ${f.hi}%, ragu ${f.lo}%, batas kewenangan ${rp(f.limit)}`);toast('Set ambang baru aktif; antrean diurutkan ulang.');render()}
+  else if(a==='resetcfg'){S.cfgDraft=null;render()}
+  else if(a==='reset'){seed();toast('Data demo dikembalikan ke awal.');render()}
+  else if(a==='appeal'){const cc=get(S.cust.claim);cc.appeal=true;cc.status='eskalasi';log(cc,'Pembeli','Keberatan diajukan → T-06 Eskalasi supervisor');bts(`Pembeli mengajukan keberatan untuk ${cid(cc)} → aturan <code>T-06</code> → antrean Eskalasi supervisor.`);toast('Keberatan terkirim. Klaim ditinjau supervisor.');render()}
+});
+document.addEventListener('input',ev=>{const t=ev.target,D=t.dataset;
+  if(D.f){const d=get(S.sel).draft;d[D.f]=t.type==='checkbox'?t.checked:t.value;if(D.f==='policy')$('#derr').textContent='';return}
+  if(D.cf){S.cust[D.cf]=t.type==='checkbox'?t.checked:t.value;return}
+  if(['hi','lo','lim'].includes(t.id)){const f=S.cfgDraft;f[{hi:'hi',lo:'lo',lim:'limit'}[t.id]]=+t.value;$('#vhi').textContent=f.hi+'%';$('#vlo').textContent=f.lo+'%';$('#vlim').textContent=rp(f.limit);prevCfg()}});
+function prevCfg(){const p=$('#prev');if(!p)return;const f=S.cfgDraft,o=S.cfg;S.cfg={...f,ver:o.ver};const n=S.claims.map(triage);S.cfg=o;const cur=S.claims.map(triage);
+  const ch=S.claims.filter((c,i)=>n[i].q!==cur[i].q);p.innerHTML=ch.length?`Pratinjau: ${ch.length} klaim akan pindah antrean (${ch.map(c=>cid(c)).join(', ')}).`:'Pratinjau: belum ada klaim yang berpindah antrean.'}
+document.addEventListener('change',ev=>{const t=ev.target;
+  if(t.id==='role'){S.role=t.value;toast(t.value.startsWith('S')?'Peran: Supervisor S-0007 (dapat memutuskan eskalasi, mengubah ambang & fallback).':'Peran: Petugas P-0142.');const c=get(S.sel);if(c)c.draft=null;render();return}
+  if(t.id==='addl'&&t.value){get(S.sel).draft.add.push(t.value);render();return}
+  if(t.dataset.samp!==undefined&&t.value!==''){const i=+t.dataset.samp,s=SAMP[+t.value];setSlot(i,()=>{const p=mkPhoto(SLOTN[i],{dmg:s.k,seed:Date.now()%9973+i,view:VIEW[i],blur:s.blur,dark:s.dark});p.dmg=s.k;p.name=s.n;return p});return}
+  if(t.dataset.file!==undefined&&t.files[0]){const i=+t.dataset.file,f=t.files[0];
+    if(i===3){S.cust.ph[3]={name:f.name,q:{ok:true},video:true};bts('Video unboxing diterima; <b>tidak dianalisis AI</b>, hanya ditampilkan ke petugas.');render();return}
+    const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+      setSlot(i,()=>{const p={slot:SLOTN[i],src:cv.toDataURL('image/jpeg',.85),q:cvq(cv),user:true,name:f.name,spec:{view:VIEW[i]}};let h=0;const d=cv.getContext('2d').getImageData(0,0,Math.min(cv.width,60),Math.min(cv.height,60)).data;for(let j=0;j<d.length;j+=16)h=(h*31+d[j])>>>0;p.hash=h;return p})};
+    im.onerror=()=>toast('Berkas tidak dapat dibaca sebagai gambar.');im.src=url}});
+function setSlot(i,make){const u=S.cust;u.ph=u.ph||[];u.ph[i]={busy:true};render();setTimeout(()=>{const p=make();u.ph[i]=p;
+  bts(`CV-Q ${SLOTN[i].split(' · ')[0]}: ketajaman <code>${p.q.sharp}</code> (min ${SH_MIN}), kecerahan <code>${p.q.bright}</code> (${BR_MIN}–${BR_MAX}) → ${p.q.ok?'<b>layak</b>':'<b>tidak layak ('+p.q.issue.toLowerCase()+')</b>, pembeli diminta mengambil ulang'}`);render()},650)}
+function scoresFrom(P){let sc=null,sim=false;P.filter(p=>p&&p.q&&p.q.ok&&!p.video).forEach((p,i)=>{let s;
+  if(p.user){sim=true;const r=rng(p.hash||1);s={};LBL.forEach(l=>s[l]=Math.round(5+r()*55));s[LBL[Math.floor(r()*4)]]=Math.round(60+r()*35)}
+  else{const off={luar:0,samping:6,label:15}[p.spec.view]||0;s={};const pr=PRE[p.dmg||p.spec.dmg]||PRE.none;LBL.forEach(l=>s[l]=Math.max(1,pr[l]-off))}
+  sc=sc||{};LBL.forEach(l=>sc[l]=Math.max(sc[l]||0,s[l]))});return{sc,sim}}
+function custNav(to){const u=S.cust;
+  if(to==='submit'){if(!u.cons){$('#cerr').textContent='Centang persetujuan penggunaan foto terlebih dahulu.';return}
+    const o=ORD.find(x=>x.id===u.order),P=u.ph.filter(p=>p&&!p.video);const id=String(S.seq++);const t=tick();clock--;
+    const bad=P.filter(p=>!p.q.ok).length;const {sc,sim}=scoresFrom(P);const fd=P.find(p=>p.q.ok&&p.dmg);
+    const c={id,t,item:o.item,value:o.value,svc:o.svc,day:o.day,mine:true,video:!!u.ph[3],photos:P,scores:okCount({photos:P})>=2?sc:null,sim,area:fd?fd.dmg:null,
+      reasons:sim?['Skor disimulasikan dari foto unggahan sendiri (model belum dilatih).']:['Pola visual sesuai contoh '+(fd?SAMP.find(s=>s.k===fd.dmg).n.toLowerCase():'')+'.',`${okCount({photos:P})} dari ${P.length} foto layak dianalisis.`],
+      status:'menunggu',hist:[],retries:bad?1:0,appeal:false,aiDown:false,manual:false,unassessable:false,reupReq:false,decision:null,corr:{},opened:{},draft:null,buyerKond:u.kond,desc:u.desc,token:'RX-'+(Date.now()%4096).toString(16).toUpperCase()+'•••'};
+    S.claims.push(c);
+    log(c,'Sistem',`Klaim & ${P.length+(c.video?1:0)} berkas diterima dari aplikasi pembeli`,`Klaim & ${P.length+(c.video?1:0)} berkas diterima`);
+    if(!S.aiOn){log(c,'Sistem','Layanan AI nonaktif: klaim langsung ke jalur manual')}
+    else{log(c,'CV-Q',`${okCount(c)}/${P.length} foto layak${bad?' · '+bad+' tetap dikirim tidak layak':''}`);if(c.scores)log(c,'CV-D','Rekomendasi dibuat'+(sim?' (simulasi)':''))}
+    const tr=triage(c);c.status=tr.q==='unggah'?'ditahan':'menunggu';
+    bts(`Klaim <b>${cid(c)}</b> dibuat. ${S.aiOn?(c.scores?'CV-D dijalankan pada foto layak (skor hanya terlihat oleh petugas).':'CV-D tidak dijalankan karena foto layak kurang dari 2.'):'Fallback aktif, AI dilewati.'}`);
+    bts(`Aturan <code>${tr.rule}</code> (${esc(tr.why)}) → antrean <b>${QP[tr.q][1].slice(2)}</b>.`);
+    S.cust={scr:'claim',claim:id};toast('Klaim terkirim: '+cid(c));render();return}
+  if(to==='resend'){const c=get(u.claim);const need=[0,1,2].filter(i=>!c.photos[i]||!c.photos[i].q.ok);
+    need.forEach(i=>{if(u.ph[i]){u.ph[i].slot=SLOTN[i];c.photos[i]=u.ph[i]}});c.retries++;c.reupReq=false;
+    const {sc,sim}=scoresFrom(c.photos);
+    if(okCount(c)>=2){c.scores=sc;c.sim=sim;c.reasons=sim?['Skor disimulasikan dari foto unggahan sendiri (model belum dilatih).']:['Pola visual pada foto pengganti.',`${okCount(c)} dari ${c.photos.length} foto layak dianalisis.`]}
+    log(c,'Pembeli',`Foto diunggah ulang (${need.length} berkas)`);log(c,'CV-Q',`${okCount(c)}/${c.photos.length} foto layak setelah unggah ulang`);if(c.scores)log(c,'CV-D','Rekomendasi dibuat'+(sim?' (simulasi)':''));
+    const tr=triage(c);c.status=tr.q==='unggah'?'ditahan':'menunggu';
+    bts(`Unggah ulang ${cid(c)}: ${okCount(c)} foto layak → aturan <code>${tr.rule}</code> → antrean <b>${QP[tr.q][1].slice(2)}</b>.`);
+    S.cust={scr:'claim',claim:c.id};toast('Foto baru terkirim.');render();return}
+  if(to==='upload'&&!u.ph)u.ph=[];
+  if(to==='home')S.cust={scr:'home'};else u.scr=to;render()}
+
+seed();
+const init=location.hash.slice(1);
+S.view=['pembeli','antrean','detail','hasil-ai','keputusan','monitoring','aturan','panduan'].includes(init)?init:'panduan';
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==S.view&&['pembeli','antrean','detail','hasil-ai','keputusan','monitoring','aturan','panduan'].includes(h)){S.view=h;render()}});
+render();
+window.__S=()=>S;
+}
+</script>
+</body>
+</html>
